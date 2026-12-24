@@ -7,7 +7,7 @@
  */
 
 import { useState, useEffect } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import api from '../services/api'
 import './AuthPages.css'
 import './SettingsPage.css'
