@@ -15,6 +15,9 @@ server/node_modules
 server/.env
 .env
 
+ml-service/*.pth
+ml-service/__pycache__/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
