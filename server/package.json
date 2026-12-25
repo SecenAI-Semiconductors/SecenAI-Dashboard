@@ -21,6 +21,7 @@
     "express-rate-limit": "^8.7.4",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.3.0",
-    "mongoose": "^9.7.2"
+    "mongoose": "^9.7.2",
+    "multer": "^2.5.0"
   }
 }

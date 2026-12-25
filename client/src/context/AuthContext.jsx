@@ -10,11 +10,10 @@
  * needing React context (avoids circular-dependency issues).
  */
 
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
-
-const AuthContext = createContext(null)
+import { AuthContext } from './useAuth'
 
 const TOKEN_KEY = 'secenai_token'
 
@@ -23,7 +22,8 @@ export function AuthProvider({ children }) {
 
   const [user,    setUser]    = useState(null)
   const [token,   setToken]   = useState(() => localStorage.getItem(TOKEN_KEY))
-  const [loading, setLoading] = useState(true)   // true until session restore completes
+  // true until session restore completes; no stored token means nothing to restore
+  const [loading, setLoading] = useState(() => !!localStorage.getItem(TOKEN_KEY))
 
   // ── Persist token to localStorage whenever it changes ────────────
   const saveToken = useCallback((t) => {
@@ -44,10 +44,7 @@ export function AuthProvider({ children }) {
   // ── Restore session on mount via GET /api/auth/me ─────────────────
   useEffect(() => {
     const storedToken = localStorage.getItem(TOKEN_KEY)
-    if (!storedToken) {
-      setLoading(false)
-      return
-    }
+    if (!storedToken) return
 
     api.get('/api/auth/me')
       .then(res => {
@@ -96,12 +93,5 @@ export function AuthProvider({ children }) {
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-/** @returns {ReturnType<typeof import('./AuthContext').AuthProvider>} */
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
-  return ctx
 }
 

@@ -1297,3 +1297,383 @@
     align-items: flex-start;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   TABS — Drone Report / Test Your Crop
+   ═══════════════════════════════════════════════════════════════════ */
+/* White strip that joins the header; the report hero below also starts white */
+.pest-tabs {
+  background: #ffffff;
+  border-bottom: 1px solid var(--pest-card-border);
+}
+
+/* Same column as .pest-analysis-content so tabs line up with the sections */
+.pest-tabs-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 32px;
+}
+
+/* Rounded box holding both tabs; two equal columns so the bubble can slide */
+.pest-tabs-track {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pest-bg);
+  border: 1px solid var(--pest-card-border);
+  box-shadow: inset 0 1px 3px rgba(34, 120, 60, 0.06);
+}
+
+/* Green bubble behind the active tab */
+.pest-tabs-bubble {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--accent-green);
+  box-shadow: 0 2px 10px rgba(34, 120, 60, 0.28);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pest-tabs-track--second .pest-tabs-bubble {
+  transform: translateX(100%);
+}
+
+.pest-tab {
+  position: relative;
+  z-index: 1;               /* text above the bubble */
+  padding: 9px 24px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.pest-tab:not(.pest-tab--active):hover {
+  color: var(--accent-green);
+}
+
+.pest-tab--active {
+  color: #ffffff;
+}
+
+/* No black ring on mouse click; a green ring for keyboard users */
+.pest-tab:focus {
+  outline: none;
+}
+
+.pest-tab:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pest-tabs-bubble,
+  .pest-tab {
+    transition: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TEST YOUR CROP
+   ═══════════════════════════════════════════════════════════════════ */
+.crop-test-panel {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.crop-test-heading {
+  justify-content: space-between;
+}
+
+.crop-test-crop,
+.crop-test-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.crop-test-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.crop-test-choice {
+  display: flex;
+  gap: 8px;
+}
+
+.crop-test-choice-btn {
+  padding: 9px 22px;
+  border-radius: 20px;
+  border: 1px solid var(--pest-card-border);
+  background: var(--pest-bg);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crop-test-choice-btn--active {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #ffffff;
+}
+
+.crop-test-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border-left: 3px solid var(--pest-moderate);
+  background: rgba(229, 161, 23, 0.08);
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+/* Test type + file picker in one row above both columns, so the photos start level */
+.crop-test-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 40px;
+}
+
+/* Two columns: upload on the left, result on the right */
+.crop-test-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: stretch;     /* both columns the same height */
+}
+
+.crop-test-input,
+.crop-test-output {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;               /* lets images shrink inside the grid */
+}
+
+.crop-test-placeholder {
+  min-height: 300px;
+  padding: 24px;
+  border: 2px dashed var(--pest-card-border);
+  border-radius: 16px;
+  background: var(--pest-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+/* Tablets and phones: stack, result below the Analyse button */
+@media (max-width: 900px) {
+  .crop-test-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .crop-test-placeholder {
+    min-height: 120px;
+  }
+
+  /* Stacked: the left placeholder is enough before analysis */
+  .crop-test-output .crop-test-placeholder--idle {
+    display: none;
+  }
+
+  /* Stacked: once there is a result, show the photo only once (the labelled one) */
+  .crop-test-layout--has-result .crop-test-input .crop-test-preview {
+    display: none;
+  }
+}
+
+/* Larger heading inside this panel only (report headings unchanged) */
+.crop-test-heading .pest-section-title {
+  font-size: 20px;
+}
+
+/* File picker: larger, matches the other buttons */
+.crop-test-row input[type='file'] {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.crop-test-row input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 9px 18px;
+  border: 1px solid var(--pest-card-border);
+  border-radius: 20px;
+  background: var(--pest-bg);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crop-test-row input[type='file']::file-selector-button:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+/* Right placeholder stretches to the left column's height */
+.crop-test-output .crop-test-placeholder {
+  flex: 1;
+}
+
+/* Preview: the result label is an overlay, the image file is not modified */
+.crop-test-preview {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--pest-card-border);
+  background: var(--pest-bg);
+}
+
+/* Fills the column; both columns are equal, so both photos get the same size.
+   Very tall photos are capped and shown whole (contain), never cropped. */
+.crop-test-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+.crop-test-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.crop-test-overlay--healthy { background: var(--pest-low); }
+.crop-test-overlay--issue   { background: var(--pest-moderate); }
+
+.crop-test-analyse {
+  width: 100%;              /* same width as the photo above it */
+  padding: 14px 28px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent-green);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crop-test-analyse:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.crop-test-error {
+  margin: 0;
+  color: var(--pest-high);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.crop-test-result {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--pest-card-border);
+  background: var(--pest-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.crop-test-result-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.crop-test-prediction {
+  margin: 0;
+  font-size: 21px;
+  color: var(--text-primary);
+}
+
+.crop-test-badge {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.crop-test-badge--healthy { background: var(--pest-low); }
+.crop-test-badge--issue   { background: var(--pest-moderate); }
+
+.crop-test-confidence {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.crop-test-scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.crop-test-scores li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.crop-test-score--top {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.crop-test-cure {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crop-test-disclaimer {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .pest-tabs-inner { padding: 10px 16px; }
+  /* Phones: the box spans the full width, tabs share it equally */
+  .pest-tabs-track { display: grid; width: 100%; }
+  .pest-tab { padding: 9px 12px; font-size: 13px; }
+}

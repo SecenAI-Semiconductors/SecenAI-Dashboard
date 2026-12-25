@@ -127,6 +127,10 @@ app.use("/api/soil", require("./routes/soilRoutes"));
 // Must be mounted BEFORE the drone catch-all (/api) to avoid its auth guard.
 app.use("/api/market", require("./routes/marketProxyRoutes"));
 
+// ── Test Your Crop: leaf image → Python ML service (JWT + farmer role) ───────
+// Must be mounted BEFORE the drone catch-all (/api), which is admin-only.
+app.use("/api/crop-test", require("./routes/cropTestRoutes"));
+
 // ── Drone Operations (single consolidated router) ────────────────────────────
 app.use("/api", require("./routes/droneOperationRoutes"));
 
