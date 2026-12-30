@@ -49,7 +49,7 @@ export default defineConfig({
 
         // Fallback to index.html for SPA navigation
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api/],
+        navigateFallbackDenylist: [/^\/api/, /^\/chilli-remedies\.html/],
       },
 
       // Generate SW in dev for testing (optional, disabled by default)

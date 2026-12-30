@@ -1,0 +1,6 @@
+# The .pth weights are gitignored but must be uploaded, so do not list them here.
+Dockerfile
+requirements.txt
+__pycache__
+.env
+.env.*

@@ -6,11 +6,13 @@
  *   { type, prediction, confidence, all_scores }
  *
  * The ML service URL comes from ML_SERVICE_URL (default http://127.0.0.1:8000).
+ * ML_SERVICE_TOKEN is sent as X-ML-Token and must match the ML service's value.
  * 127.0.0.1 rather than "localhost": the Python service binds IPv4 only, and
  * Node may resolve localhost to ::1 first.
  */
 
 const ML_SERVICE_URL = (process.env.ML_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const ML_SERVICE_TOKEN = (process.env.ML_SERVICE_TOKEN || "").trim();
 const ML_TIMEOUT_MS  = 25000; // below the client's 30 s axios timeout
 
 const VALID_TYPES = ["disease", "nutrient"];
@@ -37,6 +39,7 @@ exports.predictCrop = async (req, res) => {
   try {
     mlRes = await fetch(`${ML_SERVICE_URL}/predict`, {
       method: "POST",
+      headers: { "X-ML-Token": ML_SERVICE_TOKEN },
       body: form,
       signal: AbortSignal.timeout(ML_TIMEOUT_MS),
     });
@@ -46,6 +49,12 @@ exports.predictCrop = async (req, res) => {
     }
     console.error("ML service unreachable:", err.cause?.code || err.message);
     return res.status(503).json({ message: "Crop analysis service is offline. Please try again later." });
+  }
+
+  // Our token was rejected. Not the farmer's fault, so never pass this 401 on.
+  if (mlRes.status === 401 || mlRes.status === 403) {
+    console.error("ML service rejected the request: check ML_SERVICE_TOKEN and Vercel Deployment Protection");
+    return res.status(502).json({ message: "Crop analysis failed. Please try again." });
   }
 
   let body;
