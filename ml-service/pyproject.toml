@@ -1,0 +1,29 @@
+# Used by Vercel (with uv.lock). Local runs and Docker use requirements.txt.
+# After changing dependencies here, run: uv lock
+[project]
+name = "secen-ai-ml"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "torch",
+    "torchvision",
+    "timm",
+    "pillow",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+# CPU-only builds: the default Linux wheels pull in several GB of CUDA libraries
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

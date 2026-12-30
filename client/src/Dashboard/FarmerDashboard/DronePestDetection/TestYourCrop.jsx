@@ -90,6 +90,8 @@ export function TestYourCrop() {
           <span className="crop-test-crop">Crop: Chilli</span>
         </div>
 
+        <p className="crop-test-note" role="note">Testing only. Results may be wrong.</p>
+
         {/* ── Controls: one row across both columns ── */}
         <div className="crop-test-controls">
         {/* ── Test type ── */}

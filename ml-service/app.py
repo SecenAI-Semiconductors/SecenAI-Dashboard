@@ -1,35 +1,40 @@
 """SecenAI crop test service.
 
-Run:    py app.py          (binds 127.0.0.1 only)
+Run:    py app.py          (binds 127.0.0.1 unless ML_HOST is set)
 
 POST /predict   multipart form: image=<file>, type=disease|nutrient
+                header X-ML-Token must equal ML_SERVICE_TOKEN
 GET  /health
 
 Model code, weights and class labels come from predict.py (MODELS, load_model).
 Image size and normalization are still unconfirmed guesses. The defaults below
 match predict.py exactly; override them with environment variables:
 
+  ML_SERVICE_TOKEN                          required; /predict returns 503 without it
   CHILLI_IMAGE_SIZE / NUTRIENT_IMAGE_SIZE   e.g. 224
   CHILLI_NORMALIZE / NUTRIENT_NORMALIZE     "none" or "m1,m2,m3;s1,s2,s3"
   MAX_UPLOAD_MB                             default 5
+  ML_HOST                                   default 127.0.0.1 (0.0.0.0 in Docker)
   ML_PORT                                   default 8000
 
 Note: the chilli model is built on vit_base_patch32_224, which only accepts 224x224.
 """
 import io
 import os
+import secrets
 from contextlib import asynccontextmanager
 
 import torch
 import torchvision.transforms as T
 import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from predict import MODELS, load_model
 
-HOST = "127.0.0.1"
+HOST = os.getenv("ML_HOST", "127.0.0.1")
 PORT = int(os.getenv("ML_PORT", "8000"))
+SERVICE_TOKEN = os.getenv("ML_SERVICE_TOKEN", "").strip()
 MAX_UPLOAD_BYTES = int(float(os.getenv("MAX_UPLOAD_MB", "5")) * 1024 * 1024)
 
 # API type -> predict.py model key
@@ -89,7 +94,15 @@ def health():
     return {"status": "ok", "models": sorted(LOADED)}
 
 
-@app.post("/predict")
+def require_token(x_ml_token: str = Header(default="")):
+    if not SERVICE_TOKEN:
+        raise HTTPException(503, "ML_SERVICE_TOKEN is not set on the ML service")
+    # Compare bytes: compare_digest rejects non-ASCII strings
+    if not secrets.compare_digest(x_ml_token.encode(), SERVICE_TOKEN.encode()):
+        raise HTTPException(401, "Invalid or missing service token")
+
+
+@app.post("/predict", dependencies=[Depends(require_token)])
 def predict(image: UploadFile = File(...), type: str = Form(...)):
     api_type = type.strip().lower()
     if api_type not in TYPES:
